@@ -15,14 +15,21 @@ export default function TerminalApp() {
     // A longer explanation shrinks the output area. Follow the prompt only
     // if the user was already at the end, not when reading earlier output.
     const { scroller } = term;
-    let height = scroller.clientHeight;
+    let atEnd = true;
+    const recordPosition = () => {
+      atEnd = scroller.scrollHeight - scroller.scrollTop <= scroller.clientHeight + 1;
+    };
+    scroller.addEventListener('scroll', recordPosition);
     const observer = new ResizeObserver(() => {
       if (!scroller.clientHeight) return;
-      if (scroller.scrollHeight - scroller.scrollTop <= height + 1) term.end();
-      height = scroller.clientHeight;
+      if (atEnd && !term.pager) term.end();
+      recordPosition();
     });
     observer.observe(scroller);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      scroller.removeEventListener('scroll', recordPosition);
+    };
   }, [term]);
   return (
     <div className="termwrap">

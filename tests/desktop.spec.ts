@@ -144,6 +144,18 @@ test('command guide follows edits and keeps the prompt visible', async ({ page }
   await expect(page.locator('#guide')).toContainText('Start typing');
 });
 
+test('resizing follows the prompt unless reading earlier output', async ({ page }) => {
+  const input = page.locator('#term-input');
+  await run(page, 'ls -l');
+  await expect(input).toBeInViewport({ ratio: 0.99 });
+  await page.setViewportSize({ width: 960, height: 900 });
+  await expect(input).toBeInViewport({ ratio: 0.99 });
+  await page.locator('.scroller').evaluate(el => el.scrollTo(0, 0));
+  await expect(input).not.toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(input).not.toBeInViewport();
+});
+
 test('reset asks first and preserves completed lessons', async ({ page }) => {
   const reset = page.getByRole('button', { name: 'Reset files' });
   const dialog = page.getByRole('dialog', { name: 'Reset files?' });
@@ -152,9 +164,12 @@ test('reset asks first and preserves completed lessons', async ({ page }) => {
   await reset.click();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.locator('.grid')).toContainText('draft.txt');
+  await page.setViewportSize({ width: 1280, height: 460 });
+  await page.locator('.scroller').evaluate(el => el.scrollTo(0, 0));
   await reset.click();
   await dialog.getByRole('button', { name: 'Reset files' }).click();
   await expect(dialog).toBeHidden();
+  await expect(page.locator('#term-input')).toBeInViewport({ ratio: 0.99 });
   await expect(page.locator('.grid')).not.toContainText('draft.txt');
   await expect(page.getByRole('progressbar')).toHaveJSProperty('value', 1);
   await expect(page.locator('.tasks .done')).toHaveCount(0);
