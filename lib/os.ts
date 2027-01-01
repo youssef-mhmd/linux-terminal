@@ -1,10 +1,8 @@
-// The whole computer in one place: windows, the running shell, and lesson progress.
+// Coordinate the desktop windows, the running shell, and the active lesson.
 // Components read it through useOS() and redraw whenever something calls changed().
 import { useSyncExternalStore } from 'react';
-import { CHAPTERS, type Lesson } from './lessons';
-import { PART2 } from './part2';
-import { Shell, type FsNode, type RunEvent } from './shell';
-import { TEACH, type Question, type Step } from './teach';
+import { Course, type Taught } from './course';
+import type { Shell, FsNode, RunEvent } from './shell';
 import { Term } from './term';
 
 export type App = 'lessons' | 'terminal' | 'files' | 'manual' | 'monitor' | 'editor' | 'browser';
@@ -12,9 +10,6 @@ export type Box = { left: number; top: number; width: number; height: number };
 export type Win = { app: App; z: number; min: boolean; max: boolean; snap?: Snap; box?: Box }; // box: where the user dragged it
 export type Snap = 'left' | 'right' | 'tl' | 'tr' | 'bl' | 'br';
 export const HOME = '/home/user';
-export type Taught = Lesson & { chapter: string; part: 1 | 2; steps: Step[]; quiz: Question };
-const taught = (part: 1 | 2, chapters: typeof CHAPTERS): Taught[] => chapters.flatMap(([chapter, ls]) => ls.map(l => ({ ...TEACH[l.id], ...l, chapter, part }) as Taught));
-export const PARTS = { 1: taught(1, CHAPTERS), 2: taught(2, PART2) }, LESSONS = [...PARTS[1], ...PARTS[2]];
 
 const load = (k: string) => { try { return JSON.parse(localStorage.getItem('desk-' + k) ?? 'null'); } catch { return null; } };
 const keep = (k: string, v: unknown) => { try { localStorage.setItem('desk-' + k, JSON.stringify(v)); } catch { /* storage may be blocked */ } };
@@ -26,8 +21,9 @@ class OS {
   line = '';                       // what the terminal explains right now
   folder = HOME; file = ''; asRoot = false; vim = false; page = ''; frozen = false;
   fresh = new Set<FsNode>();       // files the last command touched
-  lesson: (typeof LESSONS)[number] | null = null;
-  step = 0; done = new Set<string>(load('done') ?? []);
+  readonly course = new Course(load('done'));
+  lesson: Taught | null = null;
+  step = 0;
   screen: 'on' | 'panic' | 'boot' = 'on';
   small = matchMedia('(max-width: 820px)').matches;
   term: Term;
@@ -59,10 +55,6 @@ class OS {
 
   get sh() { return this.term.shell; }
   get focused() { return this.wins.filter(w => !w.min).sort((a, b) => b.z - a.z)[0]?.app; }
-  // ----- progress. Part 2 opens when every lesson of Part 1 is done -----
-  count(part: 1 | 2) { return PARTS[part].filter(l => this.done.has(l.id)).length; }
-  get unlocked() { return this.count(1) === PARTS[1].length; }
-  get todo() { return (this.unlocked ? LESSONS : PARTS[1]).find(l => !this.done.has(l.id)); }
   win(app: App) { return this.wins.find(w => w.app === app); }
 
   // ----- windows -----
@@ -90,7 +82,7 @@ class OS {
     const w = this.win(app);
     if (w) { w.min = false; w.z = ++this.top; } else this.wins = [...this.wins, { app, z: ++this.top, min: false, max: false }];
     if (app === 'lessons') keep('lessons', true);
-    if (app === 'lessons' && !this.lesson) this.start(this.todo?.id ?? LESSONS[0].id);
+    if (app === 'lessons' && !this.lesson) this.start(this.course.resume().id);
     this.changed();
   }
   show(app: App, path = '') {
@@ -142,7 +134,10 @@ class OS {
     const l = this.lesson;
     if (l && !this.demo && this.step < l.tasks.length && l.tasks[this.step].ok(e)) {
       this.step++;
-      if (this.step === l.tasks.length) { this.done.add(l.id); keep('done', [...this.done]); }
+      if (this.step === l.tasks.length) {
+        this.course.done.add(l.id);
+        keep('done', [...this.course.done]);
+      }
     }
     this.changed();
   }
@@ -159,7 +154,9 @@ class OS {
 
   // ----- lessons -----
   start(id: string) {
-    const l = LESSONS.find(x => x.id === id) ?? LESSONS[0]; this.lesson = l.part === 2 && !this.unlocked ? this.todo! : l; this.step = 0; this.wins = this.wins.filter(w => w.app !== 'browser' && w.app !== 'editor');
+    this.lesson = this.course.select(id);
+    this.step = 0;
+    this.wins = this.wins.filter(w => w.app !== 'browser' && w.app !== 'editor');
     const sh = this.term.make(); this.lesson.setup?.(sh); this.base = sh.back.length;
     this.swap(sh, this.base ? `You are logged in to ${sh.host}, a server.` : 'Fresh files for this lesson.'); this.line = '';
     if (this.lesson.firefox) {
@@ -181,13 +178,6 @@ class OS {
     this.screen = 'boot'; this.changed();
     setTimeout(() => { this.screen = 'on'; if (wipe) this.reset(); this.open('terminal'); this.term.input.focus(); }, 1600);
   }
-}
-
-// What an example prints, worked out in a spare shell that nobody sees.
-export async function sample(lines: string, setup?: (sh: Shell) => void) {
-  const io = { write() {}, ask: async () => null, sleep: async () => {}, page: async () => {}, clear() {}, exit() {} }, sh = new Shell(io); setup?.(sh); let out = '';
-  for (const l of lines.split('\n')) { out += `$ ${l}\n`; out += (await sh.run(l)).text; }
-  return out.trimEnd();
 }
 
 export const os = new OS();

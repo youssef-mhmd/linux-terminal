@@ -1,7 +1,8 @@
 'use client';
 import { ArrowCounterClockwise, CheckCircle, Power, SidebarSimple, SquaresFour } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { HOME, PARTS, useOS, type App, type Win } from '@/lib/os';
+import { PARTS } from '@/lib/course';
+import { HOME, useOS, type App, type Win } from '@/lib/os';
 import { APPS, AppIcon } from './apps';
 import FilesApp, { FileIcon, openLine } from './FilesApp';
 import LessonsApp from './LessonsApp';
@@ -34,11 +35,11 @@ export default function Desktop() {
 }
 
 function TopBar() {
-  const os = useOS(), [now, setNow] = useState(() => new Date()), part = os.unlocked ? 2 : 1;
+  const os = useOS(), [now, setNow] = useState(() => new Date()), part = os.lesson?.part ?? (os.course.unlocked ? 2 : 1);
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 5000); return () => clearInterval(t); }, []);
   return (
     <header className="bar"><strong>{os.focused ? APPS[os.focused].name : 'Desktop'}</strong>
       <time>{now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}&ensp;{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time>
-      <div><button className="tidy" title={os.dock ? 'Hide dock' : 'Show dock'} aria-label={os.dock ? 'Hide dock' : 'Show dock'} onClick={() => os.toggleDock()}><SidebarSimple size={18} weight={os.dock ? 'fill' : 'bold'} /><span>{os.dock ? 'Hide dock' : 'Show dock'}</span></button><button className="tidy" title="Tidy windows" aria-label="Tidy windows" onClick={() => os.tidy()}><SquaresFour size={18} weight="fill" /><span>Tidy windows</span></button><button title="Reset files" aria-label="Reset files" onClick={() => os.reset()}><ArrowCounterClockwise size={18} weight="bold" /><span>Reset files</span></button><button onClick={() => os.open('lessons')}><CheckCircle size={18} weight="fill" />{os.count(part)}/{PARTS[part].length}</button></div></header>
+      <div><button className="tidy" title={os.dock ? 'Hide dock' : 'Show dock'} aria-label={os.dock ? 'Hide dock' : 'Show dock'} onClick={() => os.toggleDock()}><SidebarSimple size={18} weight={os.dock ? 'fill' : 'bold'} /><span>{os.dock ? 'Hide dock' : 'Show dock'}</span></button><button className="tidy" title="Tidy windows" aria-label="Tidy windows" onClick={() => os.tidy()}><SquaresFour size={18} weight="fill" /><span>Tidy windows</span></button><button title="Reset files" aria-label="Reset files" onClick={() => os.reset()}><ArrowCounterClockwise size={18} weight="bold" /><span>Reset files</span></button><button onClick={() => os.open('lessons')}><CheckCircle size={18} weight="fill" />{os.course.count(part)}/{PARTS[part].length}</button></div></header>
   );
 }

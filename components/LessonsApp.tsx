@@ -1,19 +1,19 @@
-import { ArrowLeft, ArrowRight, CaretLeft, CheckCircle, Circle, Lightbulb, ListChecks, Lock, Play, Warning } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, CaretLeft, CheckCircle, Circle, Lightbulb, ListChecks, Play, Warning } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { DOCS } from '@/lib/docs';
-import { CHAPTERS, type Lesson } from '@/lib/lessons';
-import { PART2 } from '@/lib/part2';
-import { LESSONS, PARTS, sample, useOS } from '@/lib/os';
+import type { Lesson } from '@/lib/lessons';
+import { PARTS, sample } from '@/lib/course';
+import { useOS } from '@/lib/os';
 import { Rich } from './apps';
+import LessonList from './LessonList';
 import Quiz, { Ask } from './Quiz';
 
 export default function LessonsApp() {
   const os = useOS(), [view, setView] = useState<'lesson' | 'list' | 'quiz'>('lesson'), l = os.lesson, tasks = useRef<HTMLDivElement>(null);
   const go = (id: string) => { os.start(id); setView('lesson'); os.focus('terminal'); if (matchMedia('(hover: hover)').matches) os.term.input.focus({ preventScroll: true }); };
   if (!l) return null;
-  const at = LESSONS.indexOf(l), prev = LESSONS[at - 1], fin = os.step === l.tasks.length, n = os.count(l.part), all = PARTS[l.part].length;
-  // After the last lesson of Part 1 comes Part 2, or whatever was skipped on the way.
-  const after = LESSONS[at + 1], next = after?.part === 2 && !os.unlocked ? PARTS[1].find(x => x !== l && !os.done.has(x.id)) : after, opens = next?.part === 2 && l.part === 1;
+  const fin = os.step === l.tasks.length, n = os.course.count(l.part), all = PARTS[l.part].length;
+  const { previous: prev, next, opensPart: opens } = os.course.navigation(l);
   return (
     <div className="lessons">
       <div className="lbar">
@@ -22,14 +22,7 @@ export default function LessonsApp() {
         <div className="meter"><i style={{ width: `${n / all * 100}%` }} /></div>
       </div>
       {view === 'quiz' && <Quiz go={go} />}
-      {view === 'list' && (
-        <div className="scroll toc"><button className="go" onClick={() => setView('quiz')}>Take a quiz: 10 questions</button>
-          {([[1, 'Everyday Linux', CHAPTERS], [2, 'Professional Linux', PART2]] as const).map(([part, title, chapters]) => { const shut = part === 2 && !os.unlocked; return (
-            <div key={part} className={shut ? 'part shut' : 'part'}><h2>{shut && <Lock size={20} weight="fill" aria-label="Locked" />}Part {part}: {title}</h2><p>{shut ? `Finish Part 1 to unlock. ${os.count(1)} of ${PARTS[1].length} done.` : `${os.count(part)} of ${PARTS[part].length} done`}</p>
-              {chapters.map(([name, ls]) => shut ? <div className="soon" key={name}><span>{name}</span><span>{ls.length} lessons</span></div> : <section key={name}><h3>{name}</h3>{ls.map(x => (
-                <button key={x.id} aria-current={x.id === l.id} onClick={() => go(x.id)}>{os.done.has(x.id) ? <CheckCircle size={20} weight="fill" className="ok" aria-label="Done" /> : <Circle size={20} aria-label="Not done" />}<span>{x.title}</span><code>{x.name ?? x.cmd}</code></button>))}</section>)}</div>); })}
-        </div>
-      )}
+      {view === 'list' && <LessonList go={go} quiz={() => setView('quiz')} />}
       {view === 'lesson' && <><LessonBody key={l.id} tasks={tasks} />
         <div className={'fin' + (fin ? ' yes' : '')}>
           <button className="nav" aria-label={prev ? `Previous lesson: ${prev.title}` : 'Previous lesson'} disabled={!prev} onClick={() => prev && go(prev.id)}><ArrowLeft size={18} weight="bold" /></button>
