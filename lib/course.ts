@@ -18,13 +18,13 @@ export type Taught = Lesson & {
 
 const lessons: Taught[] = syllabus.flatMap(({ part, chapters }) =>
   chapters.flatMap(([chapter, items]) =>
-    items.map(item => ({ ...TEACH[item.id], ...item, chapter, part }))
-  )
+    items.map((item) => ({ ...TEACH[item.id], ...item, chapter, part })),
+  ),
 );
 
 export const PARTS = {
-  1: lessons.filter(l => l.part === 1),
-  2: lessons.filter(l => l.part === 2),
+  1: lessons.filter((l) => l.part === 1),
+  2: lessons.filter((l) => l.part === 2),
 };
 
 // Progress and navigation are independent of the desktop and its storage.
@@ -36,7 +36,7 @@ export class Course {
   }
 
   count(part: Part) {
-    return PARTS[part].filter(l => this.done.has(l.id)).length;
+    return PARTS[part].filter((l) => this.done.has(l.id)).length;
   }
 
   get unlocked() {
@@ -48,20 +48,20 @@ export class Course {
   }
 
   resume() {
-    return this.available.find(l => !this.done.has(l.id)) ?? lessons[0];
+    return this.available.find((l) => !this.done.has(l.id)) ?? lessons[0];
   }
 
   select(id: string) {
-    return this.available.find(l => l.id === id) ?? this.resume();
+    return this.available.find((l) => l.id === id) ?? this.resume();
   }
 
   navigation(current: Taught) {
     const available = this.available;
     const index = available.indexOf(current);
     // At the locked boundary, go back to any skipped lessons.
-    const next = available[index + 1] ?? (!this.unlocked
-      ? available.find(l => l !== current && !this.done.has(l.id))
-      : undefined);
+    const next =
+      available[index + 1] ??
+      (!this.unlocked ? available.find((l) => l !== current && !this.done.has(l.id)) : undefined);
     return { previous: available[index - 1], next, opensPart: current.part === 1 && next?.part === 2 };
   }
 }
@@ -69,7 +69,12 @@ export class Course {
 // Render examples in an isolated shell, never in the learner's session.
 export async function sample(lines: string, setup?: Lesson['setup']) {
   const sh = new Shell({
-    write() {}, ask: async () => null, sleep: async () => {}, page: async () => {}, clear() {}, exit() {},
+    write() {},
+    ask: async () => null,
+    sleep: async () => {},
+    page: async () => {},
+    clear() {},
+    exit() {},
   });
   setup?.(sh);
   let out = '';

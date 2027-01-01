@@ -18,7 +18,8 @@ class OS {
   wins: Win[] = [];
   ghost: Snap | 'max' | null = null; // where the window being dragged would snap
   dock = load('dock') !== false;
-  line = '';                       // what the terminal explains right now
+  private line = '';
+  private guideListeners = new Set<() => void>();
   folder = HOME; file = ''; asRoot = false; vim = false; page = ''; frozen = false;
   fresh = new Set<FsNode>();       // files the last command touched
   readonly course = new Course(load('done'));
@@ -33,7 +34,7 @@ class OS {
   constructor() {
     this.term = new Term({
       saved: load('shell'),
-      typing: v => { if (v.trim()) { this.line = v; this.changed(); } },
+      typing: line => this.explain(line),
       ran: e => this.ran(e),
       io: {
         open: (app, path, root) => { this.vim = app === 'vim'; this.asRoot = !!root; this.show(this.vim ? 'editor' : app as App, path); }, exit: () => this.close('terminal'),
@@ -107,8 +108,18 @@ class OS {
   update(app: App, p: Partial<Win>) { const w = this.win(app); if (w) { Object.assign(w, p); this.changed(); } }
 
   // ----- terminal -----
+  // Only the guide needs to render on every keystroke.
+  subscribeGuide = (listener: () => void) => {
+    this.guideListeners.add(listener);
+    return () => { this.guideListeners.delete(listener); };
+  };
+  guideLine = () => this.line;
+  private explain(line: string) {
+    this.line = line.trim() ? line : '';
+    this.guideListeners.forEach(listener => listener());
+  }
   // Show a command at the prompt, ready for Enter. With go, run it straight away.
-  type(line: string, go = false) { this.open('terminal'); if (go) { this.line = line; void this.term.submit(line); } else this.term.fill(line); }
+  type(line: string, go = false) { this.open('terminal'); if (go) { this.explain(line); void this.term.submit(line); } else this.term.fill(line); }
   // Run a lesson's example, from the home folder. Examples never count as doing the task yourself.
   private demo = false;
   async tryIt(lines: string) {
@@ -122,7 +133,8 @@ class OS {
     this.term.input.focus({ preventScroll: true });
   }
   private ran(e: RunEvent) {
-    this.line = e.line; this.folder = this.sh.get(this.folder)?.t === 'd' ? this.folder : HOME;
+    this.explain(e.line);
+    this.folder = this.sh.get(this.folder)?.t === 'd' ? this.folder : HOME;
     // On another computer now: its files are different ones.
     if (this.sh.host !== this.host) { this.host = this.sh.host; this.folder = this.sh.cwd; this.wins = this.wins.filter(w => w.app !== 'editor'); }
     if (e.cmds.some(c => c.name === 'cd' && !c.code)) this.folder = this.sh.cwd;
@@ -158,7 +170,7 @@ class OS {
     this.step = 0;
     this.wins = this.wins.filter(w => w.app !== 'browser' && w.app !== 'editor');
     const sh = this.term.make(); this.lesson.setup?.(sh); this.base = sh.back.length;
-    this.swap(sh, this.base ? `You are logged in to ${sh.host}, a server.` : 'Fresh files for this lesson.'); this.line = '';
+    this.swap(sh, this.base ? `You are logged in to ${sh.host}, a server.` : 'Fresh files for this lesson.');
     if (this.lesson.firefox) {
       sh.procs.push({ pid: 4512, u: 'user', cpu: 3.2, mem: 4.5, c: '/usr/lib/firefox/firefox-bin' });
       this.show('browser', HOME + '/projects/website/index.html'); this.frozen = this.lesson.firefox === 2; this.focus('terminal');
@@ -166,7 +178,14 @@ class OS {
     this.changed();
   }
   leave() { if (this.lesson) { this.lesson = null; this.base = 0; this.swap(this.free, 'Free practice. Type help to see every command.'); } }
-  private swap(sh: Shell, hello: string) { this.term.use(sh, hello); this.host = sh.host; this.folder = this.sh.cwd; this.fresh = new Set(); this.started = Date.now(); }
+  private swap(sh: Shell, hello: string) {
+    this.term.use(sh, hello);
+    this.explain('');
+    this.host = sh.host;
+    this.folder = sh.cwd;
+    this.fresh = new Set();
+    this.started = Date.now();
+  }
 
   // ----- power -----
   reset() {

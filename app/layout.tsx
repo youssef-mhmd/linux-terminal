@@ -1,12 +1,26 @@
 import type { Metadata } from 'next';
-import { Ubuntu_Sans, Ubuntu_Sans_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
+import './styles/desktop.css';
+import './styles/terminal.css';
+import './styles/lessons.css';
+import './styles/files.css';
+import './styles/utilities.css';
 
-const sans = Ubuntu_Sans({ variable: '--sans', subsets: ['latin'] });
-const mono = Ubuntu_Sans_Mono({ variable: '--mono', subsets: ['latin'] });
+const sans = localFont({
+  src: '../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  variable: '--sans',
+  weight: '100 900',
+});
+const mono = localFont({
+  src: '../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
+  variable: '--mono',
+  weight: '100 800',
+});
 
 export const metadata: Metadata = {
-  title: 'Linux practice desktop',
+  title: 'Linux Lab · Linux practice desktop',
+  icons: { icon: '/linux.svg' },
   description: 'A Linux desktop in your browser. Type real commands, watch the desktop react, and learn as you go.',
 };
 

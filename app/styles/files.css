@@ -1,0 +1,96 @@
+.files .tools {
+  min-height: 44px;
+  gap: 4px;
+  color: #474c63;
+}
+.files .tools b {
+  margin-left: 5px;
+  font: 600 14px var(--ui);
+}
+.files .tools label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+.files .tools input {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+.grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  align-content: start;
+  gap: 5px;
+  padding: 9px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #d0ccdf transparent;
+}
+.grid button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 6px 2px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+}
+.grid button svg {
+  filter: drop-shadow(0 1px 1px #1d26431a);
+}
+.grid span {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.grid button:hover {
+  background: var(--panel);
+}
+.grid .sel {
+  background: #e3deff;
+}
+.grid > p {
+  grid-column: 1 / -1;
+  padding: 24px;
+  text-align: center;
+  color: var(--soft);
+}
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 15px;
+  background: var(--chrome);
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 13px;
+  flex: none;
+}
+.status span,
+.status code {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--accent);
+}
+.status button code {
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.status button:hover code {
+  text-decoration: underline;
+}
