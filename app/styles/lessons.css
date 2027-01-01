@@ -50,7 +50,7 @@
 .hero {
   padding: 22px 39% 22px 24px;
   background:
-    url('/map.svg') right 5% center / min(36%, 188px) auto no-repeat,
+    url('../../public/map.svg') right 5% center / min(36%, 188px) auto no-repeat,
     linear-gradient(110deg, #f3f1ff, #e2ddff);
 }
 .hero p {

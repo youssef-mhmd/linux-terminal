@@ -5,7 +5,7 @@
   overflow: hidden;
 }
 .wall {
-  background: url('/polar.svg') center / 100% 100%;
+  background: url('../../public/polar.svg') center / 100% 100%;
 }
 .wall::after {
   content: '';
@@ -14,7 +14,7 @@
   aspect-ratio: 23/18;
   right: 1.5%;
   bottom: 2.4%;
-  background: url('/penguins.svg') center / contain no-repeat;
+  background: url('../../public/penguins.svg') center / contain no-repeat;
 }
 
 .bar {
@@ -42,7 +42,7 @@
   content: '';
   width: 23px;
   height: 23px;
-  background: url('/linux.svg') center / contain no-repeat;
+  background: url('../../public/linux.svg') center / contain no-repeat;
 }
 .bar strong span {
   border-left: 1px solid #45455b;

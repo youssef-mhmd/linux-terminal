@@ -2,10 +2,11 @@
   "name": "linux-terminal",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.33.4",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "python3 -m http.server 3000 --directory out",
     "lint": "eslint",
     "test": "node tests/teach.mjs && playwright test"
   },

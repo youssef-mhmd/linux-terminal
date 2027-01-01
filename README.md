@@ -5,11 +5,17 @@ A pretend Linux desktop in the browser. Type real commands, watch the desktop re
 Choose **All lessons** to browse the course, or close Lessons for free practice. **Try it yourself** runs an example without completing a task. Enter the command at the prompt to get credit. The command guide explains what you type and can be collapsed to make room for output.
 
 ```bash
-npm ci          # install dependencies, including locally served fonts
-npm run dev     # develop on http://localhost:3000
-npm run build   # production build
-npm test        # check every example, then drive it in real Chrome (run the build first)
+pnpm install    # install dependencies, including locally served fonts
+pnpm dev        # develop on http://localhost:3000
+pnpm build      # production static export to out/
+pnpm test       # check every example, then drive it in real Chrome (run the build first)
 ```
+
+## Deploy
+
+The live site is https://youssef-mhmd.github.io/linux-terminal/.
+
+In the GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**. After that, a push to `main` builds the static export and publishes it. The deploy workflow sets `PAGES_BASE_PATH` so assets load under `/linux-terminal`.
 
 ## Project structure
 

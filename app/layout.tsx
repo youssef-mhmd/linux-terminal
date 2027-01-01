@@ -20,7 +20,7 @@ const mono = localFont({
 
 export const metadata: Metadata = {
   title: 'Linux Lab · Linux practice desktop',
-  icons: { icon: '/linux.svg' },
+  icons: { icon: `${process.env.PAGES_BASE_PATH || ''}/linux.svg` },
   description: 'A Linux desktop in your browser. Type real commands, watch the desktop react, and learn as you go.',
 };
 
