@@ -4,137 +4,144 @@
   body,
   .wall,
   .desk {
-    cursor: url('../../public/cursors/arrow.svg') 2 1, default;
+    cursor: url('../../public/cursors/arrow.svg') 5 3, default;
   }
   button,
   a,
   summary,
-  label,
-  .dock button,
-  .icons button,
-  .menu button,
-  .answers button,
-  .ex button,
-  .toc button,
-  .help button,
-  .fin button,
-  .live button,
-  .keys button,
-  .lbar button,
-  .tools button,
-  .status button,
-  .grid button,
+  input[type='checkbox'],
+  .files .tools label,
+  .files .tools input,
   .win > header button {
-    cursor: url('../../public/cursors/pointer.svg') 9 2, pointer;
+    cursor: url('../../public/cursors/pointer.svg') 10 3, pointer;
   }
-  input,
+  input:not([type='checkbox']),
   textarea,
   .scroller,
   .term,
-  .row input,
-  .find input,
-  .vim textarea {
+  .row label,
+  .find {
     cursor: url('../../public/cursors/text.svg') 12 12, text;
   }
-  .win > header {
-    cursor: url('../../public/cursors/move.svg') 12 12, move;
-  }
-  .win > header:active {
-    cursor: url('../../public/cursors/grabbing.svg') 12 10, grabbing;
+  @media (min-width: 821px) {
+    .win > header {
+      cursor: url('../../public/cursors/grab.svg') 12 11, grab;
+    }
+    .win > header:active {
+      cursor: url('../../public/cursors/grabbing.svg') 12 12, grabbing;
+    }
   }
   .grip {
     cursor: url('../../public/cursors/nwse.svg') 12 12, nwse-resize;
   }
   button:disabled,
+  .go:disabled,
   .fin .nav:disabled,
   .answers [aria-disabled='true'] {
-    cursor: url('../../public/cursors/arrow.svg') 2 1, default;
+    cursor: url('../../public/cursors/arrow.svg') 5 3, default;
   }
 
+  /* 75% (18px) */
+  html[data-scale='75'],
+  html[data-scale='75'] :is(body, .wall, .desk) {
+    cursor: url('../../public/cursors/arrow-75.svg') 3 2, default;
+  }
+  html[data-scale='75'] :is(button, a, summary, input[type='checkbox'], .files .tools label, .files .tools input, .win > header button) {
+    cursor: url('../../public/cursors/pointer-75.svg') 7 2, pointer;
+  }
+  html[data-scale='75'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
+    cursor: url('../../public/cursors/text-75.svg') 9 9, text;
+  }
+  @media (min-width: 821px) {
+    html[data-scale='75'] .win > header {
+      cursor: url('../../public/cursors/grab-75.svg') 9 8, grab;
+    }
+    html[data-scale='75'] .win > header:active {
+      cursor: url('../../public/cursors/grabbing-75.svg') 9 9, grabbing;
+    }
+  }
+  html[data-scale='75'] .grip {
+    cursor: url('../../public/cursors/nwse-75.svg') 9 9, nwse-resize;
+  }
+  html[data-scale='75'] :is(button:disabled, .go:disabled, .fin .nav:disabled, .answers [aria-disabled='true']) {
+    cursor: url('../../public/cursors/arrow-75.svg') 3 2, default;
+  }
+
+  /* 85% (20px) */
+  html[data-scale='85'],
+  html[data-scale='85'] :is(body, .wall, .desk) {
+    cursor: url('../../public/cursors/arrow-85.svg') 4 2, default;
+  }
+  html[data-scale='85'] :is(button, a, summary, input[type='checkbox'], .files .tools label, .files .tools input, .win > header button) {
+    cursor: url('../../public/cursors/pointer-85.svg') 8 2, pointer;
+  }
+  html[data-scale='85'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
+    cursor: url('../../public/cursors/text-85.svg') 10 10, text;
+  }
+  @media (min-width: 821px) {
+    html[data-scale='85'] .win > header {
+      cursor: url('../../public/cursors/grab-85.svg') 10 9, grab;
+    }
+    html[data-scale='85'] .win > header:active {
+      cursor: url('../../public/cursors/grabbing-85.svg') 10 10, grabbing;
+    }
+  }
+  html[data-scale='85'] .grip {
+    cursor: url('../../public/cursors/nwse-85.svg') 10 10, nwse-resize;
+  }
+  html[data-scale='85'] :is(button:disabled, .go:disabled, .fin .nav:disabled, .answers [aria-disabled='true']) {
+    cursor: url('../../public/cursors/arrow-85.svg') 4 2, default;
+  }
+
+  /* 115% (28px) */
   html[data-scale='115'],
-  html[data-scale='115'] body,
-  html[data-scale='115'] .wall,
-  html[data-scale='115'] .desk,
+  html[data-scale='115'] :is(body, .wall, .desk) {
+    cursor: url('../../public/cursors/arrow-115.svg') 5 3, default;
+  }
+  html[data-scale='115'] :is(button, a, summary, input[type='checkbox'], .files .tools label, .files .tools input, .win > header button) {
+    cursor: url('../../public/cursors/pointer-115.svg') 11 3, pointer;
+  }
+  html[data-scale='115'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
+    cursor: url('../../public/cursors/text-115.svg') 14 14, text;
+  }
+  @media (min-width: 821px) {
+    html[data-scale='115'] .win > header {
+      cursor: url('../../public/cursors/grab-115.svg') 14 13, grab;
+    }
+    html[data-scale='115'] .win > header:active {
+      cursor: url('../../public/cursors/grabbing-115.svg') 14 14, grabbing;
+    }
+  }
+  html[data-scale='115'] .grip {
+    cursor: url('../../public/cursors/nwse-115.svg') 14 14, nwse-resize;
+  }
+  html[data-scale='115'] :is(button:disabled, .go:disabled, .fin .nav:disabled, .answers [aria-disabled='true']) {
+    cursor: url('../../public/cursors/arrow-115.svg') 5 3, default;
+  }
+
+  /* 125% (30px) */
   html[data-scale='125'],
-  html[data-scale='125'] body,
-  html[data-scale='125'] .wall,
-  html[data-scale='125'] .desk {
-    cursor: url('../../public/cursors/arrow-2x.svg') 4 2, default;
+  html[data-scale='125'] :is(body, .wall, .desk) {
+    cursor: url('../../public/cursors/arrow-125.svg') 6 3, default;
   }
-  html[data-scale='115'] button,
-  html[data-scale='115'] a,
-  html[data-scale='115'] summary,
-  html[data-scale='115'] label,
-  html[data-scale='115'] .dock button,
-  html[data-scale='115'] .icons button,
-  html[data-scale='115'] .menu button,
-  html[data-scale='115'] .answers button,
-  html[data-scale='115'] .ex button,
-  html[data-scale='115'] .toc button,
-  html[data-scale='115'] .help button,
-  html[data-scale='115'] .fin button,
-  html[data-scale='115'] .live button,
-  html[data-scale='115'] .keys button,
-  html[data-scale='115'] .lbar button,
-  html[data-scale='115'] .tools button,
-  html[data-scale='115'] .status button,
-  html[data-scale='115'] .grid button,
-  html[data-scale='115'] .win > header button,
-  html[data-scale='125'] button,
-  html[data-scale='125'] a,
-  html[data-scale='125'] summary,
-  html[data-scale='125'] label,
-  html[data-scale='125'] .dock button,
-  html[data-scale='125'] .icons button,
-  html[data-scale='125'] .menu button,
-  html[data-scale='125'] .answers button,
-  html[data-scale='125'] .ex button,
-  html[data-scale='125'] .toc button,
-  html[data-scale='125'] .help button,
-  html[data-scale='125'] .fin button,
-  html[data-scale='125'] .live button,
-  html[data-scale='125'] .keys button,
-  html[data-scale='125'] .lbar button,
-  html[data-scale='125'] .tools button,
-  html[data-scale='125'] .status button,
-  html[data-scale='125'] .grid button,
-  html[data-scale='125'] .win > header button {
-    cursor: url('../../public/cursors/pointer-2x.svg') 18 4, pointer;
+  html[data-scale='125'] :is(button, a, summary, input[type='checkbox'], .files .tools label, .files .tools input, .win > header button) {
+    cursor: url('../../public/cursors/pointer-125.svg') 12 4, pointer;
   }
-  html[data-scale='115'] input,
-  html[data-scale='115'] textarea,
-  html[data-scale='115'] .scroller,
-  html[data-scale='115'] .term,
-  html[data-scale='115'] .row input,
-  html[data-scale='115'] .find input,
-  html[data-scale='115'] .vim textarea,
-  html[data-scale='125'] input,
-  html[data-scale='125'] textarea,
-  html[data-scale='125'] .scroller,
-  html[data-scale='125'] .term,
-  html[data-scale='125'] .row input,
-  html[data-scale='125'] .find input,
-  html[data-scale='125'] .vim textarea {
-    cursor: url('../../public/cursors/text-2x.svg') 24 24, text;
+  html[data-scale='125'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
+    cursor: url('../../public/cursors/text-125.svg') 15 15, text;
   }
-  html[data-scale='115'] .win > header,
-  html[data-scale='125'] .win > header {
-    cursor: url('../../public/cursors/move-2x.svg') 24 24, move;
+  @media (min-width: 821px) {
+    html[data-scale='125'] .win > header {
+      cursor: url('../../public/cursors/grab-125.svg') 15 14, grab;
+    }
+    html[data-scale='125'] .win > header:active {
+      cursor: url('../../public/cursors/grabbing-125.svg') 15 15, grabbing;
+    }
   }
-  html[data-scale='115'] .win > header:active,
-  html[data-scale='125'] .win > header:active {
-    cursor: url('../../public/cursors/grabbing-2x.svg') 24 20, grabbing;
-  }
-  html[data-scale='115'] .grip,
   html[data-scale='125'] .grip {
-    cursor: url('../../public/cursors/nwse-2x.svg') 24 24, nwse-resize;
+    cursor: url('../../public/cursors/nwse-125.svg') 15 15, nwse-resize;
   }
-  html[data-scale='115'] button:disabled,
-  html[data-scale='115'] .fin .nav:disabled,
-  html[data-scale='115'] .answers [aria-disabled='true'],
-  html[data-scale='125'] button:disabled,
-  html[data-scale='125'] .fin .nav:disabled,
-  html[data-scale='125'] .answers [aria-disabled='true'] {
-    cursor: url('../../public/cursors/arrow-2x.svg') 4 2, default;
+  html[data-scale='125'] :is(button:disabled, .go:disabled, .fin .nav:disabled, .answers [aria-disabled='true']) {
+    cursor: url('../../public/cursors/arrow-125.svg') 6 3, default;
   }
 }
