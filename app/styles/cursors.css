@@ -23,7 +23,7 @@
   .find {
     cursor: url('../../public/cursors/text.svg') 12 12, text;
   }
-  @media (min-width: 821px) {
+  @container desk (width > 820px) {
     .win > header {
       cursor: url('../../public/cursors/grab.svg') 12 11, grab;
     }
@@ -52,7 +52,7 @@
   html[data-scale='75'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
     cursor: url('../../public/cursors/text-75.svg') 9 9, text;
   }
-  @media (min-width: 821px) {
+  @container desk (width > 820px) {
     html[data-scale='75'] .win > header {
       cursor: url('../../public/cursors/grab-75.svg') 9 8, grab;
     }
@@ -78,7 +78,7 @@
   html[data-scale='85'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
     cursor: url('../../public/cursors/text-85.svg') 10 10, text;
   }
-  @media (min-width: 821px) {
+  @container desk (width > 820px) {
     html[data-scale='85'] .win > header {
       cursor: url('../../public/cursors/grab-85.svg') 10 9, grab;
     }
@@ -104,7 +104,7 @@
   html[data-scale='115'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
     cursor: url('../../public/cursors/text-115.svg') 14 14, text;
   }
-  @media (min-width: 821px) {
+  @container desk (width > 820px) {
     html[data-scale='115'] .win > header {
       cursor: url('../../public/cursors/grab-115.svg') 14 13, grab;
     }
@@ -130,7 +130,7 @@
   html[data-scale='125'] :is(input:not([type='checkbox']), textarea, .scroller, .term, .row label, .find) {
     cursor: url('../../public/cursors/text-125.svg') 15 15, text;
   }
-  @media (min-width: 821px) {
+  @container desk (width > 820px) {
     html[data-scale='125'] .win > header {
       cursor: url('../../public/cursors/grab-125.svg') 15 14, grab;
     }

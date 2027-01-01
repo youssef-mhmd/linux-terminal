@@ -5,12 +5,14 @@
   --chrome: #f5f6fb;
   --panel: #f1f2fa;
   --line: #e1e3ed;
+  --edge: #868aa4;
   --ink: #1d2036;
   --soft: #60667e;
   --accent: #6742da;
   --night: #181928;
   --night2: #242638;
   --nline: #393c53;
+  --nedge: #74789a;
   --nink: #f1f2ff;
   --nsoft: #b5b7d0;
   --ice: #91caff;
@@ -124,7 +126,7 @@ button {
 }
 .meter {
   height: 6px;
-  background: var(--chrome);
+  background: var(--line);
   border-radius: 4px;
   overflow: hidden;
 }

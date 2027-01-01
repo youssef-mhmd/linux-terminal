@@ -13,11 +13,11 @@ import type { App } from '@/lib/os';
 export const APPS: Record<App, { name: string; icon: Icon; color: string }> = {
   lessons: { name: 'Lessons', icon: GraduationCap, color: '#7546ee' },
   terminal: { name: 'Terminal', icon: Terminal, color: '#171623' },
-  files: { name: 'Files', icon: FolderSimple, color: '#2185ee' },
-  manual: { name: 'Commands', icon: BookOpenText, color: '#f19119' },
-  monitor: { name: 'System monitor', icon: Pulse, color: '#099968' },
+  files: { name: 'Files', icon: FolderSimple, color: '#1673d6' },
+  manual: { name: 'Commands', icon: BookOpenText, color: '#c96a08' },
+  monitor: { name: 'System monitor', icon: Pulse, color: '#088258' },
   editor: { name: 'Text editor', icon: NotePencil, color: '#4b6ad5' },
-  browser: { name: 'Firefox', icon: GlobeHemisphereWest, color: '#f44552' },
+  browser: { name: 'Firefox', icon: GlobeHemisphereWest, color: '#e0303f' },
 };
 export const AppIcon = ({ app, size = 30 }: { app: App; size?: number }) => {
   const { icon: I, color } = APPS[app];

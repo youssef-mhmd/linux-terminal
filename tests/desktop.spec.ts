@@ -283,3 +283,77 @@ test('custom cursor assets resolve from the stylesheet', async ({ page: p }) => 
   }
   await p.mouse.move(40, 80);
 });
+
+// Text under 4.5:1, and icons or control outlines under 3:1, against the colour painted behind them. Disabled outlines are meant to be faint.
+const lowContrast = (p: Page, root = 'body') => p.waitForTimeout(450).then(() => p.evaluate(root => {
+  const parse = (s: string) => { const m = s.match(/[\d.]+/g)!.map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
+  const over = (f: number[], g: number[]) => [0, 1, 2].map(i => f[i] * f[3] + g[i] * (1 - f[3]));
+  const lum = (c: number[]) => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const bad: string[] = [];
+  const check = (e: Element, name: string, colour: string, need: number) => {
+    const box = e.getBoundingClientRect(); if (box.width < 2 || e.closest('.sr') || !e.checkVisibility({ visibilityProperty: true })) return;
+    let opacity = 1, base: number[][] = []; const layers: number[][] = [];
+    for (let n: Element | null = e; n && !base.length; n = n.parentElement) {
+      const c = getComputedStyle(n), back = parse(c.backgroundColor), stops = c.backgroundImage.includes('gradient') ? c.backgroundImage.match(/rgba?\([^)]+\)/g)!.map(parse) : [];
+      opacity *= Number(c.opacity);
+      if (stops.length && stops.every(s => s[3] === 1)) base = stops; else if (back[3] === 1) base = [back]; else if (back[3]) layers.unshift(back);
+    }
+    if (!opacity) return;
+    for (let back of base) {
+      for (const l of layers) back = over(l, back);
+      const f = parse(colour), [x, y] = [lum(over([f[0], f[1], f[2], f[3] * opacity], back)), lum(back)].sort((a, b) => b - a), ratio = (x + 0.05) / (y + 0.05);
+      if (ratio < need) { bad.push(`${name.trim().slice(0, 40)}: ${ratio.toFixed(2)}`); break; }
+    }
+  };
+  for (const e of document.querySelectorAll(`${root}, ${root} *`)) {
+    const c = getComputedStyle(e);
+    if (!/^(SCRIPT|STYLE)$/.test(e.tagName) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())) check(e, e.textContent!, c.color, 4.5);
+    if (e.matches('button svg') && !e.closest('.appicon')) check(e, `icon in ${e.closest('button')!.ariaLabel ?? e.closest('button')!.textContent}`, c.color, 3);
+    if (e.matches('button:enabled, .find') && parseFloat(c.borderTopWidth)) check(e, `outline of ${e.textContent}`, c.borderTopColor, 3);
+  }
+  return bad;
+}, root));
+
+for (const [width, height] of [[1440, 900], [390, 844]] as const)
+  test(`display scale menu is a readable list at ${width}px`, async ({ page: p }) => {
+    await p.setViewportSize({ width, height });
+    const trigger = p.getByRole('button', { name: 'Display', exact: true }), menu = p.getByRole('dialog', { name: 'Display scale' });
+    for (const n of [75, 100, 125]) {
+      await pickScale(p, n); await expect(menu).toHaveCount(0); await expect(trigger).toBeFocused();
+      await trigger.click(); await p.mouse.move(5, height - 5);
+      const outer = (await menu.boundingBox())!, rows = await Promise.all((await menu.getByRole('button').all()).map(async b => (await b.boundingBox())!));
+      expect(outer.x).toBeGreaterThanOrEqual(0); expect(outer.x + outer.width).toBeLessThanOrEqual(width); expect(outer.y + outer.height).toBeLessThanOrEqual(height);
+      expect(rows).toHaveLength(5);
+      rows.forEach((r, i) => { expect(r.width).toBeGreaterThan(outer.width * 0.8); expect(r.height).toBeGreaterThanOrEqual(24); if (i) expect(r.y).toBeGreaterThanOrEqual(rows[i - 1].y + rows[i - 1].height - 1); });
+      await expect(menu.locator('[aria-pressed="true"]')).toHaveText(`${n}%`);
+      expect(await lowContrast(p, '.display')).toEqual([]);
+      await menu.getByRole('button', { name: '85%' }).hover(); expect(await lowContrast(p, '.display')).toEqual([]);
+      await shot(p, `display-menu-${width}-${n}`);
+      await p.keyboard.press('Escape'); await expect(menu).toHaveCount(0); await expect(trigger).toBeFocused();
+    }
+  });
+
+test('phone or desktop layout follows the scaled width', async ({ page: p }) => {
+  for (const [width, n, phone] of [[1000, 125, true], [1000, 100, false], [700, 75, false], [700, 100, true]] as const) {
+    await p.setViewportSize({ width, height: 800 }); await p.evaluate(s => { localStorage.clear(); localStorage.setItem('desk-scale', String(s)); }, n); await p.reload(); await expect(p.locator('#term-input')).toBeVisible(); await p.waitForTimeout(300);
+    const win = (await p.locator('.win.terminal').boundingBox())!;
+    if (phone) { expect(win.width).toBeCloseTo(width, 0); await expect(p.locator('.win.files')).toHaveCount(0); await expect(p.locator('.grip').first()).toBeHidden(); }
+    else {
+      expect(win.width).toBeLessThan(width * 0.7); await expect(p.locator('.win.files')).toBeVisible();
+      await p.mouse.move(win.x + 120, win.y + 16); await p.mouse.down(); await p.mouse.move(win.x + 90, win.y + 56, { steps: 5 }); await p.mouse.up();
+      const moved = (await p.locator('.win.terminal').boundingBox())!; expect(Math.abs(moved.x - win.x + 30)).toBeLessThan(3); expect(Math.abs(moved.y - win.y - 40)).toBeLessThan(3);
+    }
+  }
+});
+
+test('text, icons and control outlines have enough contrast', async ({ page: p }) => {
+  const dock = (name: string) => p.locator('.dock').getByRole('button', { name }).click(), ok = async (where: string) => expect(await lowContrast(p), where).toEqual([]);
+  await ok('lesson');
+  await p.getByRole('button', { name: 'Reset files' }).click(); await ok('reset dialog'); await p.getByRole('button', { name: 'Cancel' }).click();
+  await run(p, 'ls -l && cat nope.txt'); await p.locator('#term-input').fill('grep -i foo file1.txt | sort > x'); await ok('terminal');
+  await p.locator('.lesson .answers button').first().click(); await run(p, 'pwd'); await ok('lesson done');
+  await p.getByRole('button', { name: 'All lessons' }).click(); await ok('lesson list'); await p.getByRole('button', { name: /Take a quiz/ }).click(); await ok('quiz');
+  await dock('Commands'); await ok('commands'); await dock('System monitor'); await ok('monitor'); await dock('Firefox'); await ok('browser');
+  await run(p, 'vim names.txt'); await expect(p.locator('.vim textarea')).toBeVisible(); await ok('vim');
+  await p.setViewportSize({ width: 390, height: 844 }); await p.reload(); await expect(p.locator('#term-input')).toBeVisible(); await ok('phone');
+});

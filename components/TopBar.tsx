@@ -1,4 +1,4 @@
-import { ArrowCounterClockwise, CheckCircle, Monitor, SidebarSimple, SquaresFour } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Check, CheckCircle, Monitor, SidebarSimple, SquaresFour } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { PARTS } from '@/lib/course';
 import { SCALES, useOS } from '@/lib/os';
@@ -23,6 +23,7 @@ function Clock() {
 export default function TopBar() {
   const os = useOS();
   const reset = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [display, setDisplay] = useState(false);
   const part = os.lesson?.part ?? (os.course.unlocked ? 2 : 1);
   const dockLabel = os.dock ? 'Hide dock' : 'Show dock';
@@ -31,8 +32,17 @@ export default function TopBar() {
     const close = (e: PointerEvent) => {
       if (!(e.target as HTMLElement).closest('.display, [aria-label="Display"]')) setDisplay(false);
     };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setDisplay(false);
+      trigger.current?.focus();
+    };
     addEventListener('pointerdown', close);
-    return () => removeEventListener('pointerdown', close);
+    addEventListener('keydown', escape);
+    return () => {
+      removeEventListener('pointerdown', close);
+      removeEventListener('keydown', escape);
+    };
   }, [display]);
   return (
     <header className="bar">
@@ -40,8 +50,8 @@ export default function TopBar() {
         Linux Lab<span>{os.focused ? APPS[os.focused].name : 'Desktop'}</span>
       </strong>
       <Clock />
-      <div>
-        <button title="Display" aria-label="Display" aria-expanded={display} aria-haspopup="dialog" onClick={() => setDisplay(!display)}>
+      <div className="tray">
+        <button ref={trigger} title="Display" aria-label="Display" aria-expanded={display} aria-haspopup="dialog" onClick={() => setDisplay(!display)}>
           <Monitor size={17} weight="bold" />
           <span>Display</span>
         </button>
@@ -72,9 +82,10 @@ export default function TopBar() {
               onClick={() => {
                 os.setScale(n);
                 setDisplay(false);
+                trigger.current?.focus();
               }}
             >
-              {n}%
+              {n}%{os.scale === n && <Check size={16} weight="bold" />}
             </button>
           ))}
         </div>
