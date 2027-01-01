@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 144">
+  <defs>
+    <linearGradient id="pin" x2=".8" y2="1">
+      <stop stop-color="#ac84ff"/><stop offset=".55" stop-color="#7651f7"/><stop offset="1" stop-color="#472ba6"/>
+    </linearGradient>
+    <path id="spark" d="M0-8Q1 0 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"/>
+    <clipPath id="paper"><path d="M39 71l40-13 36 10 33-12 24 51-49 19-49-12-57 13z"/></clipPath>
+  </defs>
+  <ellipse cx="94" cy="126" rx="86" ry="10" fill="#6552d5" opacity=".12"/>
+  <path d="M37 69l42-14 36 10 36-13 27 57v6l-55 21-49-13-62 15v-7z" fill="#9282ed"/>
+  <path d="M37 66l42-14 36 10 36-13 27 60-55 21-49-12-62 14z" fill="white"/>
+  <g clip-path="url(#paper)">
+    <path fill="#badef8" d="M14 52h165v80H14z"/>
+    <path fill="#a4e6be" d="M17 94l32-8 15-33-38 12zM49 140l-6-37 37-10 31 9 18 33zM116 67l34-14 24 31-43 16z"/>
+    <path fill="none" stroke="#fff" stroke-width="5" d="M29 74l92 19 41-16M19 107l59-17 51-26M62 50l-18 90M80 80l14 48M116 91l40 27"/>
+    <path fill="#433dc4" opacity=".19" d="M79 55l-5 63 49 12-8-68z"/>
+  </g>
+  <path fill="none" stroke="#5144ac" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 5" d="M40 111c9-21 40-2 46-15s-23-9-20-19 22-9 31 4"/>
+  <circle cx="41" cy="110" r="5" fill="#7754f8" stroke="#fff" stroke-width="2"/>
+  <ellipse cx="103" cy="88" rx="15" ry="5" fill="#432494" opacity=".33"/>
+  <path d="M103 88S75 59 75 40a28 28 0 1 1 56 0c0 19-28 48-28 48z" fill="#472ba6"/>
+  <path d="M101 87S72 58 72 39a28 28 0 1 1 56 0c0 19-27 48-27 48z" fill="url(#pin)"/>
+  <circle cx="101" cy="39" r="12" fill="#f9f7ff" stroke="#6544ce" stroke-width="2"/>
+  <path d="M79 34q3-14 19-17" fill="none" stroke="#ddd3ff" stroke-width="3" stroke-linecap="round"/>
+  <use href="#spark" x="45" y="38" fill="#9c7fff"/>
+  <use href="#spark" x="149" y="24" fill="#fff"/>
+  <use href="#spark" x="175" y="66" fill="#ae91ff"/>
+  <circle cx="31" cy="57" r="3" fill="#fff"/><circle cx="161" cy="43" r="2.5" fill="#ad96fa"/>
+</svg>

@@ -1,6 +1,6 @@
 import { CheckCircle, XCircle } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { LESSONS, os, PARTS } from '@/lib/os';
+import { os } from '@/lib/os';
 import type { Question } from '@/lib/teach';
 import { Rich } from './apps';
 
@@ -15,7 +15,7 @@ export function Ask({ q, onRight, onFirst }: { q: Question; onRight?: () => void
 }
 
 // Ten questions from across the course. Only the first answer to each one scores.
-const deal = () => (os.unlocked ? LESSONS : PARTS[1]).map(l => ({ l, k: Math.random() })).sort((a, b) => a.k - b.k).slice(0, 10).map(x => x.l);
+const deal = () => os.course.available.map(l => ({ l, k: Math.random() })).sort((a, b) => a.k - b.k).slice(0, 10).map(x => x.l);
 export default function Quiz({ go }: { go: (id: string) => void }) {
   const [set, setSet] = useState(deal), [at, setAt] = useState(0), [score, setScore] = useState(0), [ready, setReady] = useState(false), [missed, setMissed] = useState<typeof set>([]);
   if (at === set.length) return (
