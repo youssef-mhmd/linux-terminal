@@ -54,7 +54,7 @@ export default function Desktop() {
       onContextMenu={(e) => {
         if (e.target === e.currentTarget) {
           e.preventDefault();
-          setMenu({ x: Math.min(e.clientX, innerWidth - 300), y: Math.min(e.clientY, innerHeight - 180) });
+          setMenu({ x: Math.min(os.toView(e.clientX), os.viewW - 300), y: Math.min(os.toView(e.clientY), os.viewH - 180) });
         }
       }}
       onPointerDown={(e) => {

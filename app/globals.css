@@ -1,4 +1,5 @@
 :root {
+  --scale: 1;
   color-scheme: light;
   --win: #fff;
   --chrome: #f5f6fb;

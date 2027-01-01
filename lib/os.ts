@@ -10,6 +10,9 @@ export type Box = { left: number; top: number; width: number; height: number };
 export type Win = { app: App; z: number; min: boolean; max: boolean; snap?: Snap; box?: Box }; // box: where the user dragged it
 export type Snap = 'left' | 'right' | 'tl' | 'tr' | 'bl' | 'br';
 export const HOME = '/home/user';
+export const SCALES = [75, 85, 100, 115, 125] as const;
+export type Scale = (typeof SCALES)[number];
+export const asScale = (v: unknown): Scale => (SCALES as readonly number[]).includes(v as number) ? v as Scale : 100;
 
 const load = (k: string) => { try { return JSON.parse(localStorage.getItem('desk-' + k) ?? 'null'); } catch { return null; } };
 const keep = (k: string, v: unknown) => { try { localStorage.setItem('desk-' + k, JSON.stringify(v)); } catch { /* storage may be blocked */ } };
@@ -26,7 +29,8 @@ class OS {
   lesson: Taught | null = null;
   step = 0;
   screen: 'on' | 'panic' | 'boot' = 'on';
-  small = matchMedia('(max-width: 820px)').matches;
+  scale: Scale = asScale(load('scale'));
+  small = false;
   term: Term;
   private free: Shell; private top = 1; private version = 0; private subs = new Set<() => void>(); private started = 0;
   private host = 'linux'; private base = 0; // which computer the terminal is on, and how deep the lesson began
@@ -42,8 +46,9 @@ class OS {
       }
     });
     this.free = this.term.shell;
-    matchMedia('(max-width: 820px)').addEventListener('change', e => { this.small = e.matches; this.changed(); });
-    addEventListener('resize', () => { for (const w of this.wins) if (w.box) w.box = this.clamp(w.box); this.changed(); });
+    this.applyScale();
+    this.syncScreen();
+    addEventListener('resize', () => { this.syncScreen(); for (const w of this.wins) if (w.box) w.box = this.clamp(w.box); this.changed(); });
     if (!this.small) this.open('files');
     if (load('lessons') !== false) this.open('lessons');
     this.open('terminal');
@@ -57,6 +62,24 @@ class OS {
   get sh() { return this.term.shell; }
   get focused() { return this.wins.filter(w => !w.min).sort((a, b) => b.z - a.z)[0]?.app; }
   win(app: App) { return this.wins.find(w => w.app === app); }
+  get factor() { return this.scale / 100; }
+  get viewW() { return innerWidth / this.factor; }
+  get viewH() { return innerHeight / this.factor; }
+  toView(n: number) { return n / this.factor; }
+  private applyScale() {
+    const root = document.documentElement;
+    root.style.setProperty('--scale', String(this.factor));
+    root.setAttribute('data-scale', String(this.scale));
+  }
+  private syncScreen() { this.small = this.viewW <= 820; }
+  setScale(v: unknown) {
+    this.scale = asScale(v);
+    keep('scale', this.scale);
+    this.applyScale();
+    this.syncScreen();
+    for (const w of this.wins) if (w.box) w.box = this.clamp(w.box);
+    this.changed();
+  }
 
   // ----- windows -----
   // Every app opens in its own starting place, set in styles/desktop.css. Dragging or resizing gives it a box of
@@ -64,13 +87,13 @@ class OS {
   tidy() { for (const w of this.wins) { delete w.box; delete w.snap; w.max = false; } this.changed(); }
   // Keep at least part of the title bar on screen, so a window can always be grabbed again.
   private clamp(b: Box): Box {
-    const width = Math.min(Math.max(300, b.width), innerWidth), height = Math.min(Math.max(200, b.height), innerHeight - 36);
-    return { width, height, left: Math.min(innerWidth - 120, Math.max(120 - width, b.left)), top: Math.min(innerHeight - 44, Math.max(36, b.top)) };
+    const width = Math.min(Math.max(300, b.width), this.viewW), height = Math.min(Math.max(200, b.height), this.viewH - 36);
+    return { width, height, left: Math.min(this.viewW - 120, Math.max(120 - width, b.left)), top: Math.min(this.viewH - 44, Math.max(36, b.top)) };
   }
   place(app: App, b: Box) { this.update(app, { box: this.clamp(b), snap: undefined, max: false }); }
   // Which part of the screen the pointer is asking for. Over the dock counts as the left edge.
   aim(x: number, y: number) {
-    const left = x < (this.dock ? 84 : 20), right = x > innerWidth - 20, h = innerHeight - 36, v = y < 36 + h / 4 ? 't' : y > 36 + h * 3 / 4 ? 'b' : '';
+    const left = x < (this.dock ? 84 : 20), right = x > this.viewW - 20, h = this.viewH - 36, v = y < 36 + h / 4 ? 't' : y > 36 + h * 3 / 4 ? 'b' : '';
     this.ghost = left || right ? v ? `${v}${left ? 'l' : 'r'}` as Snap : left ? 'left' : 'right' : y < 44 ? 'max' : null;
   }
   // Let go: take the previewed place, and remember the old size for when it is pulled away again.

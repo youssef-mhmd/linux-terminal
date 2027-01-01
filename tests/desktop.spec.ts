@@ -203,3 +203,83 @@ for (const [n, width, height] of [['phone', 390, 844], ['laptop', 1366, 680], ['
     if (n === 'phone') { await run(p, 'vim names.txt'); await expect(p.locator('.vim textarea')).toBeVisible(); await shot(p, 'phone-vim'); }
     expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
+
+const pickScale = async (p: Page, n: number) => {
+  await p.getByRole('button', { name: 'Display' }).click();
+  await p.getByRole('dialog', { name: 'Display scale' }).getByRole('button', { name: `${n}%` }).click();
+  await expect(p.locator('html')).toHaveAttribute('data-scale', String(n));
+};
+const deskZoom = (p: Page) => p.locator('.desk').evaluate(el => Number.parseFloat(getComputedStyle(el).zoom));
+
+test('display scale presets apply instantly and persist', async ({ page: p }) => {
+  await expect(p.locator('html')).toHaveAttribute('data-scale', '100');
+  expect(await deskZoom(p)).toBeCloseTo(1, 2);
+  expect((await p.locator('.bar').boundingBox())!.height).toBeCloseTo(36, 0);
+  await pickScale(p, 75);
+  expect(await deskZoom(p)).toBeCloseTo(0.75, 2);
+  expect((await p.locator('.bar').boundingBox())!.height).toBeCloseTo(27, 0);
+  await shot(p, 'scale-75');
+  await pickScale(p, 125);
+  expect(await deskZoom(p)).toBeCloseTo(1.25, 2);
+  expect((await p.locator('.bar').boundingBox())!.height).toBeCloseTo(45, 0);
+  await shot(p, 'scale-125');
+  await pickScale(p, 100);
+  await shot(p, 'scale-100');
+  await pickScale(p, 85);
+  await p.reload();
+  await expect(p.locator('#term-input')).toBeVisible();
+  await expect(p.locator('html')).toHaveAttribute('data-scale', '85');
+  expect(await deskZoom(p)).toBeCloseTo(0.85, 2);
+  expect(await p.evaluate(() => localStorage.getItem('desk-scale'))).toBe('85');
+  await p.evaluate(() => localStorage.setItem('desk-scale', JSON.stringify(90)));
+  await p.reload();
+  await expect(p.locator('#term-input')).toBeVisible();
+  await expect(p.locator('html')).toHaveAttribute('data-scale', '100');
+  expect(await deskZoom(p)).toBeCloseTo(1, 2);
+});
+
+for (const n of [75, 125] as const)
+  test(`windows and the terminal still work at ${n}%`, async ({ page: p }) => {
+    await pickScale(p, n);
+    await p.waitForTimeout(300);
+    const box = async (a: string) => (await p.locator(a).boundingBox())!;
+    const drag = async (x: number, y: number, dx: number, dy: number) => { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, { steps: 5 }); await p.mouse.up(); };
+    const a = await box('.win.terminal');
+    await drag(a.x + Math.min(180, a.width / 2), a.y + 16, 50, 40);
+    const b = await box('.win.terminal');
+    expect(Math.abs(b.x - a.x - 50)).toBeLessThan(3);
+    expect(Math.abs(b.y - a.y - 40)).toBeLessThan(3);
+    await run(p, 'echo scale-ok');
+    await expect(p.locator('.log')).toContainText('scale-ok');
+    await expect(p.locator('#term-input')).toBeVisible();
+    await run(p, 'man ls');
+    await expect(p.locator('.page')).toBeVisible();
+    await p.locator('#term-input').pressSequentially('q');
+    await expect(p.locator('.page')).toBeHidden();
+    expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });
+
+test('custom cursor assets resolve from the stylesheet', async ({ page: p }) => {
+  const urls = await p.evaluate(() => {
+    const found = new Set<string>();
+    const take = (text: string, base: string) => {
+      for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) if (/arrow|pointer|text|grab|nwse|move/i.test(m[1])) found.add(new URL(m[1], base).href);
+    };
+    for (const sheet of document.styleSheets) {
+      let rules: CSSRuleList;
+      try { rules = sheet.cssRules; } catch { continue; }
+      const base = sheet.href || location.href;
+      for (const rule of rules) take('cssRules' in rule ? [...(rule as CSSMediaRule).cssRules].map(r => r.cssText).join('\n') : rule.cssText, base);
+    }
+    take(getComputedStyle(document.body).cursor, location.href);
+    return [...found];
+  });
+  expect(urls.length).toBeGreaterThan(3);
+  expect(await p.evaluate(() => getComputedStyle(document.body).cursor)).toMatch(/url\(/);
+  for (const url of urls) {
+    const res = await p.request.get(url);
+    expect(res.ok(), url).toBeTruthy();
+    expect(await res.text()).toContain('<svg');
+  }
+  await p.mouse.move(40, 80);
+});

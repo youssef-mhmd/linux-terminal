@@ -172,7 +172,7 @@ iframe {
   z-index: 9999;
   background: #05161b;
   color: var(--nink);
-  padding: 10vh 8vw;
+  padding: 10cqh 8cqw;
   display: grid;
   align-content: start;
   justify-items: start;

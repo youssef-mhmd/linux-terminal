@@ -1,7 +1,7 @@
-import { ArrowCounterClockwise, CheckCircle, SidebarSimple, SquaresFour } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, CheckCircle, Monitor, SidebarSimple, SquaresFour } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { PARTS } from '@/lib/course';
-import { useOS } from '@/lib/os';
+import { SCALES, useOS } from '@/lib/os';
 import { APPS } from './apps';
 
 function Clock() {
@@ -23,8 +23,17 @@ function Clock() {
 export default function TopBar() {
   const os = useOS();
   const reset = useRef<HTMLDialogElement>(null);
+  const [display, setDisplay] = useState(false);
   const part = os.lesson?.part ?? (os.course.unlocked ? 2 : 1);
   const dockLabel = os.dock ? 'Hide dock' : 'Show dock';
+  useEffect(() => {
+    if (!display) return;
+    const close = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest('.display, [aria-label="Display"]')) setDisplay(false);
+    };
+    addEventListener('pointerdown', close);
+    return () => removeEventListener('pointerdown', close);
+  }, [display]);
   return (
     <header className="bar">
       <strong>
@@ -32,6 +41,10 @@ export default function TopBar() {
       </strong>
       <Clock />
       <div>
+        <button title="Display" aria-label="Display" aria-expanded={display} aria-haspopup="dialog" onClick={() => setDisplay(!display)}>
+          <Monitor size={17} weight="bold" />
+          <span>Display</span>
+        </button>
         <button className="tidy" title={dockLabel} aria-label={dockLabel} onClick={() => os.toggleDock()}>
           <SidebarSimple size={17} weight="bold" />
           <span>{dockLabel}</span>
@@ -49,6 +62,23 @@ export default function TopBar() {
           {os.course.count(part)}/{PARTS[part].length}
         </button>
       </div>
+      {display && (
+        <div className="menu display" role="dialog" aria-label="Display scale">
+          <p>Scale</p>
+          {SCALES.map((n) => (
+            <button
+              key={n}
+              aria-pressed={os.scale === n}
+              onClick={() => {
+                os.setScale(n);
+                setDisplay(false);
+              }}
+            >
+              {n}%
+            </button>
+          ))}
+        </div>
+      )}
       <dialog ref={reset} aria-labelledby="reset-title">
         <h2 id="reset-title">Reset files?</h2>
         <p>
