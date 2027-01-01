@@ -16,9 +16,7 @@
 .win.terminal > header button:not(.x):hover {
   background: #ffffff21;
 }
-.terminal :focus-visible,
-.dock :focus-visible,
-.bar > div :focus-visible {
+.terminal :focus-visible {
   outline-color: #b9a7ff;
 }
 .terminal .body {
@@ -73,9 +71,6 @@
 .log .g {
   font-weight: 600;
 }
-.row input {
-  caret-shape: block;
-}
 .d {
   color: var(--nsoft);
 }
@@ -110,6 +105,11 @@ mark {
   background: none;
   outline: 0;
   caret-color: var(--nink);
+  caret-shape: block;
+}
+.row label:has(.g) + input:focus:placeholder-shown {
+  background: linear-gradient(#cfcaef, #cfcaef) left center / 0.6em 1.15em no-repeat;
+  caret-color: transparent;
 }
 .row input::placeholder {
   color: var(--nsoft);
@@ -165,17 +165,19 @@ mark {
 }
 .keys {
   display: none;
-  gap: 8px;
-  padding: 4px 12px 8px;
+  gap: 5px;
+  padding: 4px 8px 8px;
   overflow-x: auto;
 }
 .keys button {
-  flex: none;
+  flex: auto;
+  min-width: max-content;
+  text-align: center;
   min-height: 40px;
-  padding: 0 12px;
+  padding: 0 6px;
   border: 1px solid var(--nline);
   border-radius: 8px;
-  font: 14px var(--ui);
+  font: 13px var(--ui);
 }
 .anatomy {
   display: flex;
@@ -282,8 +284,7 @@ mark {
   margin-right: 4px;
 }
 .live code,
-.vimhelp code,
-.panic code {
+.vimhelp code {
   background: #ffffff18;
   color: var(--nink);
 }

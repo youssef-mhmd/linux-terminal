@@ -59,7 +59,7 @@ class OS {
   win(app: App) { return this.wins.find(w => w.app === app); }
 
   // ----- windows -----
-  // Every app opens in its own starting place, set in globals.css. Dragging or resizing gives it a box of
+  // Every app opens in its own starting place, set in styles/desktop.css. Dragging or resizing gives it a box of
   // its own until it is closed or the windows are tidied.
   tidy() { for (const w of this.wins) { delete w.box; delete w.snap; w.max = false; } this.changed(); }
   // Keep at least part of the title bar on screen, so a window can always be grabbed again.

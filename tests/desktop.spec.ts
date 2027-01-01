@@ -128,6 +128,48 @@ test('a lesson teaches first, then checks', async ({ page: p }) => {
   await expect(p.locator('.score b')).toHaveText(/^\d+\/10$/); await shot(p, 'score');
 });
 
+test('command guide follows edits and keeps the prompt visible', async ({ page }) => {
+  const input = page.locator('#term-input');
+  const guide = page.getByRole('button', { name: 'Command guide' });
+  await guide.click();
+  await expect(guide).toHaveAttribute('aria-expanded', 'false');
+  await run(page, 'ls -l');
+  await expect(page.locator('#guide')).toBeHidden();
+  await guide.click();
+  await expect(page.locator('#guide')).toContainText('Long format');
+  await expect(input).toBeInViewport({ ratio: 0.99 });
+  await input.fill('pwd');
+  await expect(page.locator('#guide .cmd b')).toHaveText('pwd');
+  await input.clear();
+  await expect(page.locator('#guide')).toContainText('Start typing');
+});
+
+test('reset asks first and preserves completed lessons', async ({ page }) => {
+  const reset = page.getByRole('button', { name: 'Reset files' });
+  const dialog = page.getByRole('dialog', { name: 'Reset files?' });
+  await run(page, 'pwd');
+  await run(page, 'touch draft.txt');
+  await reset.click();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('.grid')).toContainText('draft.txt');
+  await reset.click();
+  await dialog.getByRole('button', { name: 'Reset files' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.grid')).not.toContainText('draft.txt');
+  await expect(page.getByRole('progressbar')).toHaveJSProperty('value', 1);
+  await expect(page.locator('.tasks .done')).toHaveCount(0);
+});
+
+test('skipping to the end of Part 1 leads back to unfinished work', async ({ page }) => {
+  await page.getByRole('button', { name: /^Close Terminal/ }).click();
+  await page.getByRole('button', { name: 'All lessons' }).click();
+  await page.locator('.toc section button').last().click();
+  await expect(page.locator('#term-input')).toBeVisible();
+  await page.getByRole('button', { name: 'Next lesson: Where am I?' }).click();
+  await expect(page.locator('.hero h3')).toHaveText('Where am I?');
+  await expect(page.locator('#term-input')).toBeFocused();
+});
+
 test('wiping the system shows a panic, and restart repairs it', async ({ page: p }) => {
   await p.getByRole('button', { name: 'Close Lessons' }).click();
   await run(p, 'sudo rm -rf / --no-preserve-root'); await expect(p.locator('.panic')).toBeVisible(); await shot(p, 'panic');

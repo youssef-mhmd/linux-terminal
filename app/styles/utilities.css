@@ -187,4 +187,5 @@ iframe {
 }
 .panic code {
   background: rgb(255 255 255 / 0.12);
+  color: var(--nink);
 }

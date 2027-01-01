@@ -71,6 +71,10 @@
 .bar > div button:hover {
   background: var(--nline);
 }
+.dock :focus-visible,
+.bar > div :focus-visible {
+  outline-color: #b9a7ff;
+}
 .bar .progress {
   background: #343350;
   margin-left: 8px;

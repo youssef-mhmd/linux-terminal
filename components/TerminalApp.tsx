@@ -11,6 +11,18 @@ export default function TerminalApp() {
     box.current?.append(term.root);
     term.end();
     if (matchMedia('(hover: hover)').matches) term.input.focus({ preventScroll: true });
+
+    // A longer explanation shrinks the output area. Follow the prompt only
+    // if the user was already at the end, not when reading earlier output.
+    const { scroller } = term;
+    let height = scroller.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (!scroller.clientHeight) return;
+      if (scroller.scrollHeight - scroller.scrollTop <= height + 1) term.end();
+      height = scroller.clientHeight;
+    });
+    observer.observe(scroller);
+    return () => observer.disconnect();
   }, [term]);
   return (
     <div className="termwrap">
